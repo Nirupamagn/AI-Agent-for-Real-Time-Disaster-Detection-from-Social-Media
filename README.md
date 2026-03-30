@@ -1,0 +1,2 @@
+# AI-Agent-for-Real-Time-Disaster-Detection-from-Social-Media
+The rapid growth of social media and digital communication has generated massive volumes of textual data that provide valuable insights into human behavior, emotions, and societal patterns. This project focuses on disaster detection using textual data by comparing  performance of deep learning models with traditional machine learning techniques. 
