@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>🌐 Disaster Tweet Helper</title>
+  <link rel="stylesheet" href="style.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="logo-container">
+      <div class="logo">🌐</div>
+      <div class="logo-text">Disaster Tweet Helper</div>
+    </div>
+    <nav>
+      <a href="#">Home</a>
+      <a href="#">Dashboard</a>
+      <a href="#">About</a>
+      <a href="#">Contact</a>
+    </nav>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="hero-content">
+      <h1>Disaster Tweet Detection System</h1>
+      <p>Real-time detection of disaster-related content to keep you safe and informed.</p>
+
+      <div class="analyzer-card">
+        <textarea id="tweetInput" placeholder="Enter a tweet or message to analyze..."></textarea>
+        <div class="buttons">
+          <button onclick="analyzeTweet()" class="primary-btn">Analyze</button>
+          <button onclick="loadExample()" class="secondary-btn">Load Example</button>
+          <button onclick="clearInput()" class="ghost-btn">Clear</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Helplines + Map -->
+  <section class="info-section">
+    <h2>Emergency Resources</h2>
+    <div class="info-grid">
+      <div class="info-card">
+        <h3>Emergency Helplines</h3>
+        <ul>
+          <li>National Disaster Management: 1078</li>
+          <li>Fire & Rescue: 101</li>
+          <li>Police: 100</li>
+          <li>Ambulance: 108</li>
+          <li>Women's Helpline: 1091</li>
+        </ul>
+      </div>
+      <div class="info-card">
+        <h3>Global Disaster Map</h3>
+        <div id="mapPreview" class="map-preview">
+          <p>Interactive map will load here</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Hazard Categories -->
+  <section class="hazards">
+    <h2>Hazard Categories We Detect</h2>
+    <div class="hazard-grid">
+      <div class="hazard-box">
+        <h3>Natural Disasters</h3>
+        <p>Earthquakes, floods, cyclones, tsunamis, landslides, wildfires.</p>
+      </div>
+      <div class="hazard-box">
+        <h3>Man-Made Hazards</h3>
+        <p>Industrial accidents, fires, chemical leaks, nuclear incidents.</p>
+      </div>
+      <div class="hazard-box">
+        <h3>Health Emergencies</h3>
+        <p>Pandemics, epidemics, biological threats, mass casualty events.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-content">
+      <p>© 2025 Disaster Tweet Helper | National Safety Portal</p>
+      <p>Disclaimer: This tool is for demonstration and awareness purposes only. Always verify through official channels.</p>
+    </div>
+  </footer>
+
+  <!-- Script -->
+  <script>
+    // Comprehensive location database
+    const locationDatabase = {
+      // Karnataka districts and cities
+      "udupi": [13.3409, 74.7421],
+      "mangalore": [12.9141, 74.8560],
+      "mangaluru": [12.9141, 74.8560],
+      "bangalore": [12.9716, 77.5946],
+      "bengaluru": [12.9716, 77.5946],
+      "nitte": [13.1844, 74.9439],
+      "karkala": [13.2000, 74.9833],
+      "shirva": [13.2143, 74.7839],
+      "mysore": [12.2958, 76.6394],
+      "hubli": [15.3647, 75.1240],
+      "dharwad": [15.4589, 75.0078],
+      "belgaum": [15.8497, 74.4977],
+      "bellary": [15.1394, 76.9214],
+      "gulbarga": [17.3333, 76.8333],
+      "bijapur": [16.8244, 75.7154],
+      "davangere": [14.4667, 75.9167],
+      "hasan": [13.0050, 76.1028],
+      "shimoga": [13.9167, 75.5667],
+      "tumkur": [13.3422, 77.1017],
+      "raichur": [16.2000, 77.3667],
+      "bidar": [17.9229, 77.5175],
+      "hospet": [15.2667, 76.4000],
+      "gadag": [15.4167, 75.6167],
+      "chitradurga": [14.2300, 76.4000],
+      "kolar": [13.1333, 78.1333],
+      "mandya": [12.5223, 76.8973],
+      "chikmagalur": [13.3167, 75.7833],
+      "gangavati": [15.4333, 76.5333],
+      "bagalkot": [16.1833, 75.7000],
+      "ranjangaon": [18.7500, 74.5833],
+      
+      // Other Indian states and major cities
+      "kashmir": [34.0836, 74.7973],
+      "srinagar": [34.0836, 74.7973],
+      "mumbai": [19.0760, 72.8777],
+      "delhi": [28.7041, 77.1025],
+      "chennai": [13.0827, 80.2707],
+      "madras": [13.0827, 80.2707],
+      "kolkata": [22.5726, 88.3639],
+      "calcutta": [22.5726, 88.3639],
+      "hyderabad": [17.3850, 78.4867],
+      "pune": [18.5204, 73.8567],
+      "ahmedabad": [23.0225, 72.5714],
+      "jaipur": [26.9124, 75.7873],
+      "lucknow": [26.8467, 80.9462],
+      "kochi": [9.9312, 76.2673],
+      "goa": [15.2993, 74.1240],
+      "panaji": [15.4909, 73.8278],
+      
+      // Indian states
+      "karnataka": [15.3173, 75.7139],
+      "kerala": [10.8505, 76.2711],
+      "tamil nadu": [11.1271, 78.6569],
+      "andhra pradesh": [15.9129, 79.7400],
+      "telangana": [17.1232, 79.2088],
+      "maharashtra": [19.7515, 75.7139],
+      "gujarat": [22.2587, 71.1924],
+      "rajasthan": [27.0238, 74.2179],
+      "punjab": [31.1471, 75.3412],
+      "haryana": [29.0588, 76.0856],
+      "uttar pradesh": [26.8467, 80.9462],
+      "madhya pradesh": [22.9734, 78.6569],
+      "bihar": [25.0961, 85.3131],
+      "west bengal": [22.9868, 87.8550],
+      "assam": [26.2006, 92.9376],
+      "odisha": [20.9517, 85.0985],
+      "jharkhand": [23.6102, 85.2799],
+      "chhattisgarh": [21.2787, 81.8661],
+      "himachal pradesh": [31.1048, 77.1734],
+      "uttarakhand": [30.0668, 79.0193],
+      "jammu and kashmir": [33.7782, 76.5762],
+      "northeast india": [25.6968, 91.7413],
+      "north india": [28.6139, 77.2090],
+      "south india": [12.9724, 77.5806],
+      "east india": [22.5726, 88.3639],
+      "west india": [19.0760, 72.8777]
+    };
+
+    function analyzeTweet() {
+      const tweet = document.getElementById("tweetInput").value.trim();
+
+      if (!tweet) {
+        alert("Please enter a tweet or message to analyze.");
+        return;
+      }
+
+      const tweetLower = tweet.toLowerCase();
+
+      // Enhanced disaster keywords with categories
+      const disasterKeywords = {
+        flood: ["flood", "flooding", "inundat", "submerg", "water level", "overflow"],
+        earthquake: ["earthquake", "seismic", "tremor", "quake", "epicenter", "magnitude"],
+        fire: ["fire", "blaze", "inferno", "combustion", "arson", "burning"],
+        cyclone: ["cyclone", "hurricane", "typhoon", "storm surge", "gale", "windstorm"],
+        tsunami: ["tsunami", "tidal wave", "coastal flood"],
+        landslide: ["landslide", "mudslide", "rockfall", "debris flow", "slip"],
+        industrial: ["chemical leak", "gas leak", "explosion", "industrial accident", "hazardous", "toxic"],
+        medical: ["pandemic", "epidemic", "outbreak", "contagious", "virus", "disease spread"]
+      };
+
+      let detectedDisaster = null;
+      
+      // Check for each disaster type
+      for (const [type, keywords] of Object.entries(disasterKeywords)) {
+        if (keywords.some(word => tweetLower.includes(word))) {
+          detectedDisaster = type;
+          break;
+        }
+      }
+
+      // Try to detect location from tweet
+      let detectedLocation = null;
+      let detectedCoords = [20.5937, 78.9629]; // Default India coordinates
+      
+      // Check for locations in the database
+      for (const [location, coords] of Object.entries(locationDatabase)) {
+        // Use regex to find whole word matches only
+        const regex = new RegExp('\\b' + location + '\\b', 'i');
+        if (regex.test(tweet)) {
+          detectedLocation = location;
+          detectedCoords = coords;
+          break;
+        }
+      }
+
+      if (detectedDisaster) {
+        // Store disaster info in session storage to use on the next page
+        sessionStorage.setItem('detectedDisaster', detectedDisaster);
+        sessionStorage.setItem('tweetText', tweet);
+        sessionStorage.setItem('detectedLocation', detectedLocation || "Unknown location");
+        sessionStorage.setItem('detectedCoords', JSON.stringify(detectedCoords));
+        window.location.href = "disaster.html";
+      } else {
+        window.location.href = "nodisaster.html";
+      }
+    }
+
+    function loadExample() {
+      const examples = [
+        "Major earthquake reported in Udupi, magnitude 6.8, tremors felt across region",
+        "Flash flooding in Mangaluru after heavy rainfall, roads impassable",
+        "Forest fire spreading rapidly in Nitte, evacuation underway",
+        "Chemical plant explosion reported in Shirva, avoid area within 5km radius",
+        "Tsunami warning issued for coastal areas of Karnataka after undersea earthquake",
+        "Landslide in Karkala has blocked the national highway, rescue operations ongoing",
+        "Cyclone alert for Bangalore region, heavy winds expected tomorrow",
+        "Building collapse in Mumbai, several people trapped under debris"
+      ];
+      
+      const randomExample = examples[Math.floor(Math.random() * examples.length)];
+      document.getElementById("tweetInput").value = randomExample;
+    }
+
+    function clearInput() {
+      document.getElementById("tweetInput").value = "";
+    }
+  </script>
+</body>
+</html>

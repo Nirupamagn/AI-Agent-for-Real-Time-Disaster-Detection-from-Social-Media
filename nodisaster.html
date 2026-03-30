@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🌐 Disaster Tweet Helper — All Clear</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body class="safe-mode">
+
+<header class="header safe-header">
+  <div class="container">
+    <div class="logo-container">
+      <div class="logo">🌐</div>
+      <div class="logo-text">Disaster Tweet Helper</div>
+    </div>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="index.html#dashboard">Dashboard</a>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+  <section class="card">
+    <h2>✅ No Disaster Content Detected</h2>
+    <p class="muted">The message you entered does not appear to contain disaster-related content.</p>
+    
+    <div style="margin-top:20px;">
+      <button onclick="window.location.href='index.html'" class="btn primary">Analyze Another Message</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h3>Report a Disaster (If our system missed something)</h3>
+    <p>If you believe there is an actual disaster that our system failed to detect, please report it below:</p>
+    
+    <form id="reportForm">
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+        <div>
+          <label for="name">Your Name:</label>
+          <input type="text" id="name" placeholder="Full Name">
+        </div>
+        <div>
+          <label for="email">Your Email:</label>
+          <input type="email" id="email" placeholder="email@example.com">
+        </div>
+      </div>
+      
+      <label for="location">Incident Location:</label>
+      <input type="text" id="location" placeholder="City, State, Country">
+      
+      <label for="disasterType">Type of Disaster:</label>
+      <select id="disasterType">
+        <option value="">Select a disaster type</option>
+        <option value="flood">Flood</option>
+        <option value="earthquake">Earthquake</option>
+        <option value="fire">Fire</option>
+        <option value="cyclone">Cyclone/Storm</option>
+        <option value="tsunami">Tsunami</option>
+        <option value="landslide">Landslide</option>
+        <option value="industrial">Industrial Accident</option>
+        <option value="medical">Health Emergency</option>
+        <option value="other">Other</option>
+      </select>
+      
+      <label for="message">Details of the Incident:</label>
+      <textarea id="message" placeholder="Please provide as many details as possible about the disaster..." rows="4"></textarea>
+      
+      <div style="margin-top: 1rem;">
+        <button type="submit" class="btn primary">Submit Report</button>
+        <button type="reset" class="btn ghost">Clear Form</button>
+      </div>
+    </form>
+  </section>
+</main>
+
+<footer>
+  <div class="footer-content">
+    <p>© 2025 Disaster Tweet Helper | National Safety Portal</p>
+    <p>Disclaimer: This tool is for demonstration and awareness purposes only. Always verify through official channels.</p>
+  </div>
+</footer>
+
+<script>
+  document.getElementById('reportForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    alert('Thank you for your report. Our team will review this information promptly.');
+    this.reset();
+  });
+</script>
+</body>
+</html>

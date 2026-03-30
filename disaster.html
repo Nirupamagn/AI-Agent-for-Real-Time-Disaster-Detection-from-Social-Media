@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>🌐 Disaster Alert</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body class="alert-mode">
+
+<header class="header alert-header">
+  <div class="container">
+    <div class="logo-container">
+      <div class="logo">🌐</div>
+      <div class="logo-text">Disaster Tweet Helper</div>
+    </div>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="index.html#dashboard">Dashboard</a>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+  <section class="card">
+    <h2>🚨 Potential Disaster Detected!</h2>
+    <p class="muted" id="detectionDetails">Analyzing message content...</p>
+  </section>
+
+  <section class="alert-grid">
+    <div class="card">
+      <h3>Affected Area</h3>
+      <div id="alertMap" class="map" style="height:300px;"></div>
+      <p class="muted" style="margin-top: 10px;" id="locationDetails">Note: Location is approximate based on message content</p>
+    </div>
+
+    <aside class="card">
+      <h3>Safety Instructions</h3>
+      <div id="safetyTips">
+        <!-- Safety tips will be populated by JavaScript -->
+      </div>
+
+      <h3 style="margin-top:20px;">Emergency Contacts</h3>
+      <ul class="helplines">
+        <li>National Disaster Management: 1078</li>
+        <li>Police: 100</li>
+        <li>Ambulance: 108</li>
+        <li>Fire & Rescue: 101</li>
+        <li>Women's Helpline: 1091</li>
+      </ul>
+
+      <div style="margin-top:20px; display: flex; flex-direction: column; gap: 10px;">
+        <button id="shareAlert" class="btn primary">Share Alert</button>
+        <button onclick="window.location.href='index.html'" class="btn outline">Analyze Another Message</button>
+        <button onclick="window.location.href='#report'" class="btn ghost">Report Inaccuracy</button>
+      </div>
+    </aside>
+  </section>
+  
+  <section class="card" id="report">
+    <h3>Report Inaccurate Detection</h3>
+    <p>If this detection is incorrect, please let us know:</p>
+    <form id="inaccuracyForm">
+      <label for="reportEmail">Your Email:</label>
+      <input type="email" id="reportEmail" placeholder="email@example.com">
+      
+      <label for="reportMessage">Additional Information:</label>
+      <textarea id="reportMessage" placeholder="Please provide details about why this detection might be inaccurate..." rows="3"></textarea>
+      
+      <button type="submit" class="btn primary">Submit Report</button>
+    </form>
+  </section>
+</main>
+
+<footer>
+  <div class="footer-content">
+    <p>© 2025 Disaster Tweet Helper | National Safety Portal</p>
+    <p>Disclaimer: This alert is generated based on automated analysis. Verify through official channels.</p>
+  </div>
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+  // Get disaster info from session storage
+  const disasterType = sessionStorage.getItem('detectedDisaster') || 'general';
+  const tweetText = sessionStorage.getItem('tweetText') || '';
+  const detectedLocation = sessionStorage.getItem('detectedLocation') || 'Unknown location';
+  const detectedCoords = JSON.parse(sessionStorage.getItem('detectedCoords') || '[20.5937, 78.9629]');
+  
+  // Disaster-specific information
+  const disasterInfo = {
+    flood: {
+      title: "Flood Alert",
+      safetyTips: [
+        "Move to higher ground immediately",
+        "Avoid walking or driving through flood waters",
+        "Evacuate if instructed to do so",
+        "Stay away from bridges over fast-moving water",
+        "Turn off utilities at main switches if instructed"
+      ]
+    },
+    earthquake: {
+      title: "Earthquake Alert",
+      safetyTips: [
+        "Drop, Cover, and Hold On",
+        "Stay away from windows, glass, and exterior walls",
+        "If indoors, stay there until shaking stops",
+        "If outdoors, move to an open area away from buildings",
+        "Be prepared for aftershocks"
+      ]
+    },
+    fire: {
+      title: "Fire Alert",
+      safetyTips: [
+        "Evacuate immediately if alarm sounds",
+        "Feel doors for heat before opening",
+        "Stay low to avoid smoke inhalation",
+        "Use stairs, not elevators",
+        "Have a meeting place outside the building"
+      ]
+    },
+    cyclone: {
+      title: "Cyclone Alert",
+      safetyTips: [
+        "Stay indoors and away from windows",
+        "Take refuge in a small interior room or hallway",
+        "Evacuate if instructed by authorities",
+        "Secure outdoor objects that could blow away",
+        "Have a battery-powered radio for updates"
+      ]
+    },
+    tsunami: {
+      title: "Tsunami Alert",
+      safetyTips: [
+        "Move immediately to higher ground",
+        "Stay away from beaches and coastal areas",
+        "Follow evacuation routes marked for tsunamis",
+        "If you can see the wave, you are too close to escape it",
+        "Do not return until officials declare it safe"
+      ]
+    },
+    landslide: {
+      title: "Landslide Alert",
+      safetyTips: [
+        "Evacuate the area immediately",
+        "Stay away from the path of the landslide",
+        "Listen for unusual sounds that might indicate moving debris",
+        "Be especially alert when driving near embankments",
+        "Watch for patterns of storm-water drainage"
+      ]
+    },
+    industrial: {
+      title: "Industrial Accident Alert",
+      safetyTips: [
+        "Shelter in place if instructed",
+        "Close all windows and doors",
+        "Turn off ventilation systems",
+        "Listen to emergency broadcasts for instructions",
+        "Avoid contact with any chemical substances"
+      ]
+    },
+    medical: {
+      title: "Health Emergency Alert",
+      safetyTips: [
+        "Practice good hygiene and frequent hand washing",
+        "Wear a mask in public spaces if recommended",
+        "Maintain social distancing",
+        "Follow all quarantine guidelines",
+        "Seek medical attention if symptoms develop"
+      ]
+    },
+    general: {
+      title: "Disaster Alert",
+      safetyTips: [
+        "Stay calm and follow official instructions",
+        "Move to a safe location if necessary",
+        "Keep emergency supplies accessible",
+        "Monitor official news sources for updates",
+        "Check on neighbors, especially vulnerable individuals"
+      ]
+    }
+  };
+  
+  // Set page content based on disaster type
+  const info = disasterInfo[disasterType] || disasterInfo.general;
+  document.querySelector('h2').textContent = `🚨 ${info.title}`;
+  
+  // Update detection details with location if available
+  const locationText = detectedLocation !== "Unknown location" 
+    ? ` near ${detectedLocation}` 
+    : "";
+    
+  document.getElementById('detectionDetails').textContent = 
+    `Type: ${disasterType.charAt(0).toUpperCase() + disasterType.slice(1)} • Location: ${detectedLocation} • Detected: Just Now`;
+  
+  // Update location details text
+  document.getElementById('locationDetails').textContent = 
+    detectedLocation !== "Unknown location" 
+      ? `Detected location: ${detectedLocation} (approximate)` 
+      : "Note: Specific location not detected in message. Showing general area.";
+  
+  // Populate safety tips
+  const tipsContainer = document.getElementById('safetyTips');
+  const tipsList = document.createElement('ul');
+  tipsList.style.marginTop = '10px';
+  
+  info.safetyTips.forEach(tip => {
+    const li = document.createElement('li');
+    li.textContent = tip;
+    li.style.marginBottom = '8px';
+    tipsList.appendChild(li);
+  });
+  
+  tipsContainer.appendChild(tipsList);
+  
+  // Initialize map with detected coordinates
+  const map = L.map("alertMap").setView(detectedCoords, 10);
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { 
+    attribution: "&copy; OpenStreetMap contributors" 
+  }).addTo(map);
+  
+  // Add a marker with popup
+  const marker = L.marker(detectedCoords).addTo(map);
+  marker.bindPopup(`Potential ${disasterType} area${locationText}`).openPopup();
+  
+  // Share functionality
+  document.getElementById("shareAlert").addEventListener('click', () => {
+    const locationMsg = detectedLocation !== "Unknown location" 
+      ? ` in ${detectedLocation}` 
+      : "";
+      
+    const text = `🚨 Disaster Alert! Potential ${disasterType} detected${locationMsg}. Stay safe and check official sources.`;
+    const url = "https://twitter.com/intent/tweet?text=" + encodeURIComponent(text);
+    window.open(url, "_blank");
+  });
+  
+  // Form submission
+  document.getElementById('inaccuracyForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    alert('Thank you for your report. We will review this detection.');
+    this.reset();
+  });
+</script>
+</body>
+</html>
